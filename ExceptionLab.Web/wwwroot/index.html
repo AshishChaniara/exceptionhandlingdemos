@@ -1,0 +1,45 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Exception Lab · C# & ASP.NET Core</title>
+  <link rel="stylesheet" href="/lab.css">
+  <script src="/lab.js" defer></script>
+</head>
+<body>
+  <header class="top"><a href="/" class="brand"><span aria-hidden="true">{!}</span> Exception Lab</a><span class="runtime">.NET 10</span></header>
+  <main class="shell">
+    <section class="hero">
+      <p class="eyebrow">C# / ASP.NET CORE</p>
+      <h1>Exception handling<br><em>in practice.</em></h1>
+      <p>Trigger real exceptions, follow where they’re handled, and inspect the HTTP response.</p>
+    </section>
+    <div class="workspace">
+      <nav aria-label="Exception demos" id="catalog"></nav>
+      <section class="lesson" aria-labelledby="lessonTitle">
+        <div class="lesson-head">
+          <p class="eyebrow" id="category"></p>
+          <h2 id="lessonTitle"></h2>
+          <p id="description"></p>
+        </div>
+        <div class="controls">
+          <form id="runForm">
+            <div id="inputArea" hidden><label for="scenario" id="inputLabel"></label><select id="scenario"></select></div>
+            <button type="submit" id="run">Run demo <span aria-hidden="true">↗</span></button>
+            <a id="openPage" hidden target="_blank" rel="noopener">Open page ↗</a>
+          </form>
+          <code id="request"></code>
+        </div>
+        <div class="panels">
+          <section class="panel"><h3>C# pattern</h3><pre><code id="snippet"></code></pre></section>
+          <section class="panel response"><div class="panel-head"><h3>HTTP response</h3><span id="status" role="status">Ready</span></div>
+            <p id="contentType"></p><pre id="output" tabindex="0">Run the demo to inspect its response.</pre>
+          </section>
+        </div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="ExceptionLab.CSharp/ExceptionLab.CSharp.csproj" />
+  <Project Path="ExceptionLab.Web/ExceptionLab.Web.csproj" />
+</Solution>
