@@ -1,0 +1,42 @@
+@model LabPage
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>@Model.Title · EF Core Mastery Lab</title>
+    <link rel="stylesheet" href="~/bootstrap.min.css">
+    <link rel="stylesheet" href="~/lab.css">
+</head>
+<body>
+<header class="lab-header">
+    <div class="container d-flex flex-wrap justify-content-between align-items-center gap-3 py-3">
+        <a asp-action="Index" class="brand">EF Core <span>Mastery Lab</span></a>
+        <form asp-action="Reset" method="post" onsubmit="return confirm('Replace lab data with the original sample dataset?')">
+            <button class="btn btn-sm btn-outline-light">Reset Database</button>
+        </form>
+    </div>
+</header>
+<main class="container py-4 pb-5">
+    <nav class="nav nav-pills gap-1 mb-4" aria-label="Lab pages">
+        @foreach (var (action, label) in new (string, string)[] {
+            ("Index", "Dashboard"), ("Crud", "CRUD Operations"), ("Relationships", "Relationships & Loading"),
+            ("Tracking", "Tracking & Projections"), ("Concurrency", "Concurrency Lab"),
+            ("Bulk", "Bulk & Transactions"), ("Inspector", "Audit / SQL Inspector") })
+        {
+            <a asp-action="@action" class="nav-link @(Model.Tab == action ? "active" : "")"
+                aria-current="@(Model.Tab == action ? "page" : null)">@label</a>
+        }
+    </nav>
+    <h1 class="display-6 fw-bold mb-4">@Model.Title</h1>
+    @RenderBody()
+    <section class="card panel mt-4" aria-labelledby="sql-title">
+        <div class="card-body">
+            <h2 class="h5" id="sql-title">Generated SQL &amp; Execution Log</h2>
+            <p class="text-secondary">Current request · EF Core LogTo · parameter values redacted by EF Core</p>
+            <pre class="console mb-0">@string.Join("\n\n", Model.Trace.Entries)</pre>
+        </div>
+    </section>
+</main>
+</body>
+</html>

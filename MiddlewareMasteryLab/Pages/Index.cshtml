@@ -1,0 +1,90 @@
+@page
+@{
+    var scenarios = new (string Id, string Title, string Description, string Button)[] {
+        ("normal", "Inline Use & scoped services", "Follow the full pipeline and compare the scoped service ID in both activation styles.", "Run request"),
+        ("terminal", "Terminal Run", "End the request before downstream middleware or endpoint routing.", "Short-circuit"),
+        ("feature", "Factory-based feature flag", "Toggle the X-Lab-Feature header to switch between 403 and the feature endpoint.", "Check feature"),
+        ("map", "Map path branch", "The /branch-demo prefix starts an isolated sub-pipeline with its own terminal.", "Enter path branch"),
+        ("maintenance", "MapWhen query branch", "The maintenance query key diverts the request and returns 503.", "Test query branch"),
+        ("decorate", "UseWhen rejoin", "Add the X-Lab-Decorate header or decorate query key, then continue to the normal endpoint.", "Test conditional branch"),
+        ("stream", "Request & response streams", "Read and rewind the incoming body, then append a footer to the endpoint response.", "Send body"),
+        ("error", "Global exception handler", "Throw at the endpoint and inspect the diagnostic HTML response.", "Throw demo error"),
+        ("rate", "Built-in rate limiting", "Send six requests to a route that allows three requests per 10-second window.", "Fire burst")
+    };
+    var inbound = new[] { "Inline Use", "Security headers", "Exception handler", "Request analytics", "Scoped IMiddleware", "Map /branch-demo", "MapWhen maintenance", "Map /test/terminal", "UseWhen decoration", "Stream wrapper", "Static files", "Routing", "Rate limiting" };
+}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Middleware Mastery Lab</title>
+    <link rel="stylesheet" href="/bootstrap.min.css">
+    <link rel="stylesheet" href="/lab.css">
+    <script src="/lab.js" defer></script>
+</head>
+<body>
+<header><div class="container py-3"><a href="/" class="brand">Middleware <span>Mastery Lab</span></a></div></header>
+<main class="container py-4 pb-5">
+    <h1 class="display-6 fw-bold">Pipeline visualizer</h1>
+    <section class="card panel mb-4">
+        <div class="card-body">
+            <div class="flow" aria-label="Pipeline registration order">
+                <div><strong>Inbound ↓</strong>
+                    <ol class="mt-2 mb-0">
+                    @foreach (var stage in inbound) { <li>@stage</li> }
+                    </ol>
+                </div>
+                <div><strong>Endpoint or terminal</strong>
+                    <p class="mt-2 mb-0">Branches, feature denial, static files, and rate rejection can end the inbound path early.</p>
+                </div>
+                <div><strong>Outbound ↑</strong>
+                    <p class="mt-2 mb-0">Only middleware already entered unwinds, in reverse order. Headers become final when the response starts.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+    <div class="row g-4">
+        <section class="col-lg-6" aria-labelledby="tests-heading">
+            <h2 class="h4" id="tests-heading">Test bench</h2>
+            <div class="row row-cols-1 row-cols-sm-2 g-3">
+            @foreach (var scenario in scenarios)
+            {
+                <div class="col"><article class="card panel h-100"><div class="card-body d-flex flex-column">
+                    <h3 class="h6 fw-bold">@scenario.Title</h3>
+                    <p class="small text-secondary">@scenario.Description</p>
+                    @if (scenario.Id == "feature" || scenario.Id == "maintenance")
+                    {
+                        <label class="form-check mb-2"><input class="form-check-input" type="checkbox" id="@scenario.Id-option">
+                        <span class="form-check-label">@(scenario.Id == "feature" ? "Feature on" : "Maintenance on")</span></label>
+                    }
+                    @if (scenario.Id == "decorate")
+                    {
+                        <select class="form-select form-select-sm mb-2" aria-label="UseWhen trigger" id="decorate-option">
+                            <option value="header">Header trigger</option><option value="query">Query trigger</option><option value="off">No trigger</option>
+                        </select>
+                    }
+                    @if (scenario.Id == "stream")
+                    {
+                        <textarea class="form-control form-control-sm mb-2" aria-label="Request body" id="stream-option" rows="2" maxlength="1000">Hello, pipeline.</textarea>
+                    }
+                    <button type="button" class="btn btn-primary btn-sm align-self-start mt-auto" data-scenario="@scenario.Id">@scenario.Button</button>
+                </div></article></div>
+            }
+            </div>
+        </section>
+        <section class="col-lg-6" aria-labelledby="trace-heading">
+            <h2 class="h4" id="trace-heading">Pipeline execution trace</h2>
+            <div class="card panel"><div class="card-body">
+                <p class="text-secondary" id="status" role="status">Run a test to inspect its response.</p>
+                <label class="form-label" for="requests">Request activity</label>
+                <select class="form-select mb-3" id="requests" disabled></select>
+                <ol class="trace" id="trace"></ol>
+                <details open><summary class="fw-semibold">Response headers</summary><pre class="console" id="headers"></pre></details>
+                <details open><summary class="fw-semibold">Response body</summary><pre class="console" id="body"></pre></details>
+            </div></div>
+        </section>
+    </div>
+</main>
+</body>
+</html>

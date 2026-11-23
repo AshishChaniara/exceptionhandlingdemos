@@ -1,4 +1,6 @@
 <Solution>
+  <Project Path="EFCoreMasteryLab/EFCoreMasteryLab.csproj" />
   <Project Path="ExceptionLab.CSharp/ExceptionLab.CSharp.csproj" />
   <Project Path="ExceptionLab.Web/ExceptionLab.Web.csproj" />
+  <Project Path="MiddlewareMasteryLab/MiddlewareMasteryLab.csproj" />
 </Solution>

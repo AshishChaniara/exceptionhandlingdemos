@@ -40,3 +40,23 @@ dotnet run --project ExceptionLab.Web --no-launch-profile --urls http://localhos
 The developer exception page returns 404. The unexpected-error example still returns generic Problem Details with a trace ID. The server logs retain the simulated exception for diagnostics.
 
 [Microsoft Learn: Handle errors in ASP.NET Core](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/error-handling?view=aspnetcore-10.0)
+
+## Additional mastery labs
+
+Install the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0). From this repository root:
+
+```bash
+dotnet build ExceptionLab.slnx
+dotnet run --project EFCoreMasteryLab --urls http://localhost:5271
+```
+
+In a second terminal:
+
+```bash
+dotnet run --project MiddlewareMasteryLab --urls http://localhost:5272
+```
+
+Open the respective local addresses in your browser. Both apps serve Bootstrap 5 locally. See the project guides for the folder layouts and walkthroughs.
+
+- [EF Core Mastery Lab](EFCoreMasteryLab/README.md)
+- [Middleware Mastery Lab](MiddlewareMasteryLab/README.md)

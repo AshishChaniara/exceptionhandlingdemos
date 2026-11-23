@@ -1,0 +1,145 @@
+@model LabPage
+@{ Layout = "_Layout"; }
+
+@if (Model.Message is not null)
+{
+    <div class="alert alert-info" role="status">@Model.Message</div>
+}
+@if (Model.Stats.Count > 0)
+{
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-3">
+        @foreach (var stat in Model.Stats)
+        {
+            <div class="col"><div class="card panel h-100"><div class="card-body">
+                <div class="text-secondary">@stat.Key</div>
+                <div class="fs-5 fw-bold text-break">@stat.Value</div>
+            </div></div></div>
+        }
+    </div>
+}
+@if (Model.Tab == "Crud")
+{
+    <div class="card panel mb-3"><div class="card-body">
+        <h2 class="h5">Add employee</h2>
+        <form asp-action="SaveEmployee" method="post" class="d-flex flex-wrap gap-2">
+            <input type="hidden" name="showDeleted" value="@Model.ShowDeleted.ToString().ToLowerInvariant()">
+            <input class="form-control field" name="name" placeholder="Name" aria-label="Name" required maxlength="100">
+            <input class="form-control field" name="title" placeholder="Title" aria-label="Title" required maxlength="100">
+            <select class="form-select field" name="departmentId" aria-label="Department">
+                @foreach (var d in Model.Departments) { <option value="@d.Id">@d.Name</option> }
+            </select>
+            <button class="btn btn-primary">Add</button>
+        </form>
+    </div></div>
+    <a asp-action="Crud" asp-route-showDeleted="@(!Model.ShowDeleted)" class="btn btn-outline-primary mb-3">
+        @(Model.ShowDeleted ? "Hide Soft-Deleted Records" : "Show Soft-Deleted Records")
+    </a>
+    <div class="d-grid gap-2">
+        @foreach (var e in Model.Employees)
+        {
+            <div class="card panel"><div class="card-body d-flex flex-wrap gap-2 align-items-center">
+                @if (!e.IsDeleted)
+                {
+                    <form asp-action="SaveEmployee" method="post" class="d-flex flex-wrap gap-2">
+                        <input type="hidden" name="id" value="@e.Id">
+                        <input type="hidden" name="showDeleted" value="@Model.ShowDeleted.ToString().ToLowerInvariant()">
+                        <input class="form-control field" name="name" value="@e.Name" aria-label="Name" required maxlength="100">
+                        <input class="form-control field" name="title" value="@e.Title" aria-label="Title" required maxlength="100">
+                        <select class="form-select field" name="departmentId" aria-label="Department">
+                            @foreach (var d in Model.Departments) { <option value="@d.Id" selected="@(d.Id == e.DepartmentId)">@d.Name</option> }
+                        </select>
+                        <button class="btn btn-outline-primary">Save</button>
+                    </form>
+                }
+                else
+                {
+                    <span>@e.Name · @e.Title</span>
+                    <span class="badge text-bg-secondary">Soft-deleted</span>
+                }
+                <form asp-action="SetDeleted" method="post">
+                    <input type="hidden" name="id" value="@e.Id">
+                    <button class="btn btn-outline-secondary" name="deleted" value="@(!e.IsDeleted ? "true" : "false")">
+                        @(e.IsDeleted ? "Restore" : "Soft-delete")
+                    </button>
+                </form>
+            </div></div>
+        }
+    </div>
+}
+@if (Model.Tab == "Relationships")
+{
+    <div class="d-flex flex-wrap gap-2 mb-3">
+        @foreach (var (mode, label) in new[] { ("eager", "Eager loading"), ("explicit", "Explicit loading"), ("split", "Split query") })
+        {
+            <a asp-action="Relationships" asp-route-mode="@mode" class="btn @(Model.Mode == mode ? "btn-primary" : "btn-outline-primary")">@label</a>
+        }
+    </div>
+}
+@if (Model.Tab == "Tracking")
+{
+    <p class="text-secondary">The tracker sandbox stages changes in memory. Reloading the page starts a fresh context.</p>
+}
+@if (Model.Tab == "Concurrency")
+{
+    <p class="text-secondary">Two contexts edit the same title. SQLite uses an application-managed GUID concurrency token.</p>
+    <form asp-action="Conflict" method="post" class="d-flex flex-wrap gap-2 mb-3">
+        <select name="id" class="form-select field" aria-label="Employee" required>
+            @foreach (var e in Model.Employees) { <option value="@e.Id">@e.Name · @e.Title</option> }
+        </select>
+        <input name="clientTitle" class="form-control field" value="Client revision" aria-label="Client title" required maxlength="100">
+        <button class="btn btn-primary">Simulate conflicting edits</button>
+    </form>
+    @if (Model.Conflict is { } conflict)
+    {
+        <form asp-action="Resolve" method="post" class="d-flex flex-wrap gap-2 mb-3">
+            <input type="hidden" name="id" value="@conflict.Id">
+            <input type="hidden" name="version" value="@conflict.Version">
+            <input type="hidden" name="clientTitle" value="@conflict.Title">
+            <button name="resolution" value="database" class="btn btn-outline-primary">Keep database title</button>
+            <button name="resolution" value="client" class="btn btn-primary">Apply client title</button>
+        </form>
+    }
+}
+@if (Model.Tab == "Bulk")
+{
+    <div class="d-flex flex-wrap gap-3 mb-3">
+        <form asp-action="Transaction" method="post" class="d-flex flex-wrap gap-2">
+            <button name="rollback" value="false" class="btn btn-primary">Commit transaction</button>
+            <button name="rollback" value="true" class="btn btn-outline-primary">Simulate Error &amp; Rollback</button>
+        </form>
+        <form asp-action="Batch" method="post" class="d-flex flex-wrap gap-2">
+            <button name="operation" value="update" class="btn btn-outline-primary">Process pending rows</button>
+            <button name="operation" value="delete" class="btn btn-outline-danger">Delete processed rows</button>
+            <button name="operation" value="seed" class="btn btn-outline-secondary">Add sample rows</button>
+        </form>
+    </div>
+    <p class="text-secondary">ExecuteUpdate and ExecuteDelete execute immediately and bypass the SaveChanges audit interceptor.</p>
+}
+@if (Model.Tab == "Inspector")
+{
+    <form asp-action="Raw" method="get" class="d-flex flex-wrap gap-2 mb-3">
+        <input name="term" class="form-control field" placeholder="Employee name" aria-label="Employee name">
+        <button class="btn btn-primary">Run parameterized SQL</button>
+    </form>
+}
+@foreach (var table in Model.Tables)
+{
+    <section class="card panel mb-3">
+        <div class="card-body">
+            <h2 class="h5">@table.Title</h2>
+            @if (table.Rows.Count == 0) { <p class="text-secondary">No rows.</p> }
+            else
+            {
+                <div class="table-responsive"><table class="table table-hover align-middle mb-0">
+                    <thead><tr>@foreach (var heading in table.Headings) { <th scope="col">@heading</th> }</tr></thead>
+                    <tbody>
+                    @foreach (var row in table.Rows)
+                    {
+                        <tr>@foreach (var value in row) { <td>@value</td> }</tr>
+                    }
+                    </tbody>
+                </table></div>
+            }
+        </div>
+    </section>
+}

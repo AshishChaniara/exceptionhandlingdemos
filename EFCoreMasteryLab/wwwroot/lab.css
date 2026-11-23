@@ -1,0 +1,8 @@
+:root { --bs-body-bg: #f4f7fb; --bs-body-color: #14223b; }
+.lab-header { background: #10203d; }
+.brand { color: #fff; font-weight: 750; text-decoration: none; font-size: 1.2rem; }
+.brand span { color: #99baff; }
+.panel { --bs-card-bg: #fff; border-color: #dae3ef; box-shadow: 0 3px 12px #1527470a; }
+.field { width: min(100%, 15rem); }
+.console { background: #101d34; color: #dbe7fc; padding: 1rem; border-radius: .65rem; max-height: 31rem; overflow: auto; }
+.table { --bs-table-bg: transparent; }

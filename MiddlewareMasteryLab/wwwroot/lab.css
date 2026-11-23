@@ -1,0 +1,13 @@
+:root { --bs-body-bg: #f3f7f8; --bs-body-color: #142c38; --bs-primary: #075f66; }
+header { background: #102d36; }
+.brand { color: #fff; font-weight: 750; text-decoration: none; font-size: 1.2rem; }
+.brand span { color: #90ddd0; }
+.panel { --bs-card-bg: #fff; border-color: #d8e6e8; box-shadow: 0 3px 12px #1527470a; }
+.btn-primary { --bs-btn-bg: #08666a; --bs-btn-border-color: #08666a; --bs-btn-hover-bg: #075458; --bs-btn-hover-border-color: #075458; }
+.flow { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: .8rem; }
+.flow > div { padding: .85rem; background: #e9f4f3; border-radius: .55rem; }
+.flow li { font-size: .88rem; }
+.trace { padding-left: 1.4rem; max-height: 25rem; overflow: auto; }
+.trace li { margin-bottom: .65rem; padding-left: .2rem; overflow-wrap: anywhere; }
+.trace time { color: #50656d; font-size: .8rem; }
+.console { color: #d8f2ed; background: #102d36; border-radius: .55rem; padding: .75rem; margin-top: .5rem; max-height: 14rem; overflow: auto; }
