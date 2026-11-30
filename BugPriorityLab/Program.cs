@@ -32,6 +32,7 @@ record PredictionRequest(string? Text);
 partial class Program
 {
     private const string ModelFile = "model.json";
+    private const int MaxReportLength = 2_000;
 
     internal static WebApplication BuildApi(WebApplicationBuilder builder)
     {
@@ -45,6 +46,9 @@ partial class Program
         {
             if (string.IsNullOrWhiteSpace(request.Text))
                 return Results.BadRequest(new { error = "Provide a non-empty text field." });
+
+            if (request.Text.Length > MaxReportLength)
+                return Results.BadRequest(new { error = "Bug reports must be 2,000 characters or fewer." });
 
             var prediction = predictions.Predict(request.Text);
             return prediction is null
