@@ -22,6 +22,31 @@ internal static class PredictionChecks
         concurrentRoot.WriteModel();
         await CheckConcurrentFirstRequests(concurrentRoot);
         Console.WriteLine("PASS: concurrent first requests and repeated predictions reuse one load");
+
+        using var boundaryRoot = new ModelFixture();
+        boundaryRoot.WriteModel();
+        await CheckReportLengthBoundaries(boundaryRoot);
+        Console.WriteLine("PASS: 2,000-character report reaches prediction and 2,001-character report is rejected");
+    }
+
+    private static async Task CheckReportLengthBoundaries(ModelFixture fixture)
+    {
+        var loadCount = 0;
+        var (app, server) = await StartApp(fixture.Root, () =>
+        {
+            loadCount++;
+            return PredictionService.LoadModel(fixture.ModelPath);
+        });
+        await using var runningApp = app;
+
+        var tooLong = await server.SendAsync("/predict", UrgentReport.PadRight(2_001));
+        Equal(400, tooLong.Status);
+        using var error = JsonDocument.Parse(tooLong.Body);
+        Equal("Bug reports must be 2,000 characters or fewer.", error.RootElement.GetProperty("error").GetString());
+        Equal(0, loadCount);
+
+        Equal((200, "{\"prediction\":\"urgent\"}"), await server.SendAsync("/predict", UrgentReport.PadRight(2_000)));
+        Equal(1, loadCount);
     }
 
     private static async Task CheckMissingAndRecovery(ModelFixture fixture)
@@ -61,7 +86,7 @@ internal static class PredictionChecks
         await using var runningApp = app;
 
         Equal((200, "{\"status\":\"ok\"}"), await server.SendAsync("/health"));
-        Equal(400, (await server.SendAsync("/predict", " ")).Status);
+        Equal((400, "{\"error\":\"Provide a non-empty text field.\"}"), await server.SendAsync("/predict", " "));
         Equal(0, Volatile.Read(ref loadCount));
 
         var first = Task.Run(() => server.SendAsync("/predict", UrgentReport));
