@@ -1,0 +1,15 @@
+urgent	Checkout crashes for every customer and blocks all payments
+urgent	Service outage prevents every account from signing in
+urgent	Production startup crashes and blocks all users
+urgent	Saving invoices destroys customer data across all accounts
+urgent	Payments fail for every customer in production
+urgent	Complete outage blocks access to the booking service
+normal	Settings page shows a spelling typo in the tooltip
+normal	Dashboard icon is slightly misaligned on mobile
+normal	Help page displays an outdated link label
+normal	Profile button has inconsistent spacing in dark mode
+normal	The tooltip shows a typo next to the calendar icon
+normal	The settings page heading has extra spacing
+urgent	Production DNS outage makes the storefront unreachable in every region
+urgent	The production order queue is down and all warehouse fulfillment has stopped
+urgent	A production database outage prevents every clinic from opening appointment records
